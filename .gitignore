@@ -1,0 +1,15 @@
+dist/
+build/
+*.egg-info/
+*.glb
+artifacts/
+*.log
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+.venv/
+.coverage
+coverage.xml
+htmlcov/
+reports/

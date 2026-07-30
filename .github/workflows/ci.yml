@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  source-security:
+    name: Repository security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full plugin history
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Scan full history for exposed secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v8.1.0
+      - name: Scan Python source
+        run: uvx --python python3.12 bandit==1.8.6 -r server/src -ll -ii
+      - name: Export locked runtime dependencies
+        run: >-
+          uv export --project server --frozen --no-dev --no-hashes
+          --no-emit-project --no-header --no-annotate
+          --no-emit-package bunnyland-3d
+          --output-file "${RUNNER_TEMP}/runtime-requirements.txt"
+      - name: Audit locked runtime dependencies
+        run: >-
+          uvx pip-audit==2.10.1
+          -r "${RUNNER_TEMP}/runtime-requirements.txt"
+          --no-deps --disable-pip --strict --progress-spinner off
+
+  package:
+    name: Package on Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    needs: source-security
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v6
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v8.1.0
+      - name: Run aggregate gate
+        run: scripts/check

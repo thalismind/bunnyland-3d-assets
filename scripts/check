@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DIST_DIR="$(mktemp -d)"
+VENV_DIR="$(mktemp -d)"
+trap 'rm -rf "${DIST_DIR}" "${VENV_DIR}"' EXIT
+
+uv lock --project "${ROOT}/server" --check --no-sources
+uv run --project "${ROOT}/server" --frozen -m pytest "${ROOT}/server/tests"
+uv run --project "${ROOT}/server" --frozen ruff check \
+  "${ROOT}/server/src" "${ROOT}/server/tests"
+uv build --wheel --out-dir "${DIST_DIR}" "${ROOT}/server"
+
+WHEEL="$(find "${DIST_DIR}" -maxdepth 1 -type f -name '*.whl' -print -quit)"
+test -n "${WHEEL}"
+uv venv "${VENV_DIR}"
+uv pip install --python "${VENV_DIR}/bin/python" --no-sources "${WHEEL}"
+(
+  cd "${VENV_DIR}"
+  "${VENV_DIR}/bin/python" -c \
+    'from importlib.metadata import entry_points; entry, = [item for item in entry_points(group="bunnyland.plugins") if item.name == "bunnyland.3d-assets"]; assert entry.load()()'
+)
+
+git -C "${ROOT}" diff --check
