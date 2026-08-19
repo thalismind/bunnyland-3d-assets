@@ -3,11 +3,39 @@ name = "bunnyland-3d-assets"
 version = "0.1.0"
 description = "Out-of-tree Bunnyland plugin for disk-backed glTF asset packs."
 readme = "README.md"
+license = "AGPL-3.0-or-later"
+authors = [
+    { name = "Thalis Mind" },
+]
+keywords = [
+    "3d",
+    "assets",
+    "bunnyland",
+    "gltf",
+    "plugin",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Games/Entertainment :: Simulation",
+]
 requires-python = ">=3.12,<3.15"
 dependencies = [
     "bunnyland-3d @ git+https://github.com/thalismind/bunnyland-3d.git@473bf60b5fb0eca1da54e7c5f886c8b2a19191a4#subdirectory=server",
     "Pillow>=12.3.0,<13",
 ]
+
+[project.urls]
+Documentation = "https://github.com/thalismind/bunnyland-3d-assets#readme"
+Issues = "https://github.com/thalismind/bunnyland-3d-assets/issues"
+Repository = "https://github.com/thalismind/bunnyland-3d-assets"
 
 [project.entry-points."bunnyland.plugins"]
 "bunnyland.3d-assets" = "bunnyland_3d_assets.plugin:bunnyland_plugins"
